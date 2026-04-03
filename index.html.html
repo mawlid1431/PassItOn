@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PassItOn — Circular Campus Economy</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f0f0;
+  --primary:#2C687B;
+  --primary-light:#eef6f8;
+  --secondary:#8CC7C4;
+  --secondary-light:#e4f4f3;
+  --accent:#DB1A1A;
+  --accent-light:#fde8e8;
+  --white:#FFFFFF;
+  --cream:#FFF6F6;
+  --text:#1a2e35;
+  --muted:#5a7a85;
+  --border:#ddeaec;
+  --border-mid:#b8d8dc;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+input,select,textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:14px;color:var(--text);background:var(--white);outline:none;transition:border-color 0.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+input::placeholder,textarea::placeholder{color:#9db8be}
+.btn-primary{background:var(--primary);color:#fff;border:none;border-radius:10px;padding:11px 20px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;width:100%;transition:opacity 0.18s}
+.btn-primary:hover{opacity:0.88}
+.btn-buy{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:opacity 0.18s;width:100%}
+.btn-buy:hover{opacity:0.88}
+.btn-rent{background:var(--primary);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:opacity 0.18s;width:100%}
+.btn-rent:hover{opacity:0.88}
+.btn-ghost{background:transparent;color:var(--primary);border:1.5px solid var(--border-mid);border-radius:10px;padding:9px 18px;font-family:inherit;font-size:13px;cursor:pointer;transition:all 0.18s}
+.btn-ghost:hover{border-color:var(--primary)}
+.card{background:var(--white);border-radius:16px;border:1px solid var(--border);padding:1.5rem}
+.field{margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:6px}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.pcard{background:#fff;border-radius:18px;border:1px solid var(--border);overflow:hidden;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;display:flex;flex-direction:column}
+.pcard:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(44,104,123,0.13)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useRef,useEffect}=React;
+
+function Logo({size=36}){
+  return(
+    <svg width={size} height={size} viewBox="0 0 100 110" fill="none">
+      <circle cx="62" cy="44" r="31" stroke="#2C687B" strokeWidth="7" fill="none"/>
+      <circle cx="62" cy="44" r="31" stroke="#8CC7C4" strokeWidth="7" fill="none" strokeDasharray="40 200" strokeDashoffset="-10" opacity="0.5"/>
+      <path d="M31 44 Q31 88 55 96" stroke="#8CC7C4" strokeWidth="7" strokeLinecap="round" fill="none"/>
+      <path d="M31 44 Q31 13 62 13" stroke="#2C687B" strokeWidth="7" strokeLinecap="round" fill="none"/>
+      <path d="M50 37 Q62 28 74 37 Q73 51 62 55 Q51 51 50 37Z" fill="#8CC7C4" opacity="0.75"/>
+      <line x1="62" y1="55" x2="62" y2="66" stroke="#2C687B" strokeWidth="5" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
+const ITEMS=[
+  {id:1,type:'sale',title:'Calculus: Early Transcendentals (8th Ed)',price:45,orig:120,cat:'Books',cond:'Good',age:'2 days ago',status:'active',rating:4.2,rev:8,img:'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=500&q=80',interested:[{name:'Ahmad B.',sid:'STU2024011',time:'1h ago'},{name:'Priya R.',sid:'STU2024052',time:'3h ago'}],desc:'Complete textbook, 8th edition. Light pencil marks on chapters 1–4, all pages intact.'},
+  {id:2,type:'sale',title:'Casio FX-991EX Scientific Calculator',price:60,orig:85,cat:'Electronics',cond:'Like new',age:'4 days ago',status:'active',rating:4.8,rev:14,img:'https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=500&q=80',interested:[],desc:'Used one semester only. Original case and manual included. Solar + battery powered.'},
+  {id:3,type:'sale',title:'Ladies formal blazer — size M',price:35,orig:90,cat:'Clothing',cond:'Good',age:'1 day ago',status:'active',rating:4.0,rev:3,img:'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=500&q=80',interested:[{name:'Nadia M.',sid:'STU2024088',time:'5h ago'}],desc:'Navy blue fitted blazer, worn twice. No stains or tears. Perfect for career fairs and presentations.'},
+  {id:4,type:'sale',title:'USB dimmable desk lamp',price:22,orig:45,cat:'Accessories',cond:'Fair',age:'5 days ago',status:'active',rating:3.8,rev:5,img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&q=80',interested:[],desc:'3 brightness levels, flexible neck, USB-A powered. Minor scratch on base, works perfectly.'},
+  {id:5,type:'sale',title:'Data Structures & Algorithms (CLRS 3rd Ed)',price:38,orig:95,cat:'Books',cond:'Good',age:'3 days ago',status:'active',rating:4.5,rev:6,img:'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=500&q=80',interested:[],desc:'CLRS Introduction to Algorithms, 3rd edition. Good condition, light highlighting throughout.'},
+  {id:6,type:'sale',title:'Logitech Wireless Mouse M235',price:28,orig:55,cat:'Electronics',cond:'Like new',age:'1 day ago',status:'active',rating:4.6,rev:11,img:'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=500&q=80',interested:[],desc:'All buttons responsive, comes with USB receiver. Battery included.'},
+  {id:7,type:'rental',title:'Canon EOS 2000D DSLR + 18-55mm',price:30,cat:'Electronics',cond:'Good',age:'1 day ago',status:'active',rating:4.7,rev:9,period:'/day',img:'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=500&q=80',interested:[{name:'Yusuf H.',sid:'STU2024019',time:'2h ago'}],desc:'Full kit with 18-55mm lens. SD card not included. Perfect for assignments and events.'},
+  {id:8,type:'rental',title:"Men's formal suit set — size M",price:20,cat:'Clothing',cond:'Good',age:'3 days ago',status:'active',rating:4.3,rev:7,period:'/day',img:'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=500&q=80',interested:[],desc:'Charcoal grey suit, white shirt, black tie. Dry cleaned before listing.'},
+  {id:9,type:'rental',title:'Mini projector + portable tripod',price:25,cat:'Electronics',cond:'Like new',age:'6 hours ago',status:'active',rating:4.9,rev:4,period:'/day',img:'https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=500&q=80',interested:[],desc:'720p resolution, HDMI + USB-C input. Tripod included. Great for presentations or movie nights.'},
+  {id:10,type:'rental',title:'Wacom Intuos M Drawing Tablet',price:15,cat:'Electronics',cond:'Good',age:'2 days ago',status:'active',rating:4.4,rev:6,period:'/day',img:'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=500&q=80',interested:[],desc:'Medium tablet with stylus pen. USB cable included. Works on Windows and Mac.'},
+];
+
+const PKGS=[
+  {id:'starter',name:'Starter',count:10,price:25},
+  {id:'active',name:'Active',count:30,price:65,popular:true},
+  {id:'power',name:'Power',count:100,price:180},
+];
+const CATS=['All','Books','Electronics','Clothing','Accessories'];
+const CONDS=['Any','Like new','Good','Fair'];
+
+function Stars({r}){
+  const full=Math.floor(r);
+  return <span style={{color:'#e6a817',fontSize:12,letterSpacing:1}}>{'★'.repeat(full)}<span style={{color:'#ddd'}}>{'★'.repeat(5-full)}</span></span>;
+}
+
+function Topbar({user,page,setPage,onLogout}){
+  return(
+    <div style={{background:'#fff',borderBottom:'1px solid var(--border)',display:'flex',alignItems:'center',justifyContent:'space-between',padding:'0 1.5rem',height:60,position:'sticky',top:0,zIndex:100}}>
+      <div style={{display:'flex',alignItems:'center',gap:10}}>
+        <Logo size={32}/>
+        <div>
+          <span style={{fontWeight:700,fontSize:17,color:'var(--primary)'}}>PassItOn</span>
+          <div style={{fontSize:9,color:'var(--secondary)',letterSpacing:'2px',textTransform:'uppercase',lineHeight:1,marginTop:1}}>Circular Campus Economy</div>
+        </div>
+      </div>
+      {user&&(
+        <div style={{display:'flex',gap:6,alignItems:'center'}}>
+          {user.role!=='admin'&&<>
+            <TBtn label="Browse" on={page==='marketplace'} click={()=>setPage('marketplace')}/>
+            <TBtn label="+ List item" on={page==='list'} click={()=>setPage('list')}/>
+            <TBtn label={`Passes (${user.passes})`} on={page==='passes'} click={()=>setPage('passes')} red/>
+          </>}
+          {user.role==='admin'&&<TBtn label="Admin panel" on={page==='admin'} click={()=>setPage('admin')} red/>}
+          <div style={{width:1,height:22,background:'var(--border)',margin:'0 4px'}}/>
+          <div style={{width:34,height:34,borderRadius:'50%',background:'var(--primary)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,fontSize:13,color:'#fff'}}>
+            {user.name[0]}
+          </div>
+          <button onClick={onLogout} style={{fontSize:12,color:'var(--accent)',background:'none',border:'1px solid #f5c2c2',borderRadius:8,padding:'4px 10px',cursor:'pointer',fontFamily:'inherit'}}>Sign out</button>
+        </div>
+      )}
+    </div>
+  );
+}
+function TBtn({label,on,click,red}){
+  return(
+    <button onClick={click} style={{fontSize:13,padding:'6px 14px',borderRadius:8,border:`1.5px solid ${on?(red?'var(--accent)':'var(--primary)'):'var(--border)'}`,background:on?(red?'var(--accent)':'var(--primary)'):'transparent',color:on?'#fff':'var(--muted)',fontWeight:on?600:400,cursor:'pointer',fontFamily:'inherit',transition:'all 0.15s'}}>
+      {label}
+    </button>
+  );
+}
+
+function Modal({item,user,onClose}){
+  const [step,setStep]=useState(0);
+  const isSale=item.type==='sale';
+  const total=isSale?(item.price*1.07).toFixed(2):null;
+  useEffect(()=>{
+    const fn=e=>{if(e.key==='Escape')onClose();};
+    window.addEventListener('keydown',fn);
+    return()=>window.removeEventListener('keydown',fn);
+  },[]);
+  return(
+    <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,30,35,0.6)',zIndex:200,display:'flex',alignItems:'center',justifyContent:'center',padding:'1rem'}}>
+      <div onClick={e=>e.stopPropagation()} style={{background:'#fff',borderRadius:24,width:'100%',maxWidth:680,maxHeight:'88vh',overflowY:'auto',boxShadow:'0 32px 100px rgba(15,30,35,0.25)'}}>
+        <div style={{position:'relative'}}>
+          <img src={item.img} alt={item.title} style={{width:'100%',height:290,objectFit:'cover',borderRadius:'24px 24px 0 0',display:'block'}}/>
+          <button onClick={onClose} style={{position:'absolute',top:14,right:14,background:'rgba(255,255,255,0.92)',border:'none',borderRadius:'50%',width:36,height:36,fontSize:20,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'#333',lineHeight:1}}>×</button>
+          <div style={{position:'absolute',top:14,left:14,display:'flex',gap:6}}>
+            <span style={{background:isSale?'#fce8ff':'#eef3ff',color:isSale?'#7b2fa8':'#3457b3',fontSize:10,fontWeight:700,padding:'4px 10px',borderRadius:20,letterSpacing:0.5,textTransform:'uppercase'}}>{isSale?'For sale':'For rent'}</span>
+            <span style={{background:'rgba(255,255,255,0.9)',color:'var(--text)',fontSize:10,fontWeight:700,padding:'4px 10px',borderRadius:20,letterSpacing:0.5,textTransform:'uppercase'}}>{item.cond}</span>
+          </div>
+          {isSale&&item.orig&&<div style={{position:'absolute',bottom:14,right:14,background:'var(--accent)',color:'#fff',fontSize:13,fontWeight:700,padding:'5px 12px',borderRadius:10}}>-{Math.round((1-item.price/item.orig)*100)}% off</div>}
+        </div>
+        <div style={{padding:'1.5rem 1.75rem'}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,marginBottom:10}}>
+            <h2 style={{fontSize:21,fontWeight:600,lineHeight:1.35,flex:1}}>{item.title}</h2>
+            <div style={{flexShrink:0,textAlign:'right'}}>
+              <div style={{fontSize:30,fontWeight:700,color:'var(--accent)',lineHeight:1}}>RM {item.price}{item.period&&<span style={{fontSize:14,fontWeight:400,color:'var(--muted)'}}> {item.period}</span>}</div>
+              {item.orig&&<div style={{fontSize:13,color:'#bbb',textDecoration:'line-through',marginTop:3}}>RM {item.orig}</div>}
+              {item.orig&&<div style={{fontSize:12,color:'#27a060',fontWeight:600}}>You save RM {item.orig-item.price}</div>}
+            </div>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:14}}>
+            <Stars r={item.rating}/>
+            <span style={{fontSize:13,color:'var(--muted)'}}>({item.rev} reviews)</span>
+            <span style={{width:4,height:4,borderRadius:'50%',background:'var(--border-mid)',display:'inline-block'}}/>
+            <span style={{fontSize:12,color:'var(--muted)'}}>Listed {item.age}</span>
+          </div>
+          <div style={{display:'flex',gap:8,marginBottom:16}}>
+            <span style={{background:'var(--primary-light)',color:'var(--primary)',fontSize:12,fontWeight:500,padding:'4px 12px',borderRadius:20}}>{item.cat}</span>
+            <span style={{background:'var(--secondary-light)',color:'#1a6b62',fontSize:12,fontWeight:500,padding:'4px 12px',borderRadius:20}}>{item.cond}</span>
+          </div>
+          <p style={{fontSize:14,color:'var(--muted)',lineHeight:1.75,marginBottom:20}}>{item.desc}</p>
+
+          {step===0&&(
+            <div style={{background:'var(--cream)',borderRadius:14,padding:'1rem 1.25rem',marginBottom:18,border:'1px solid var(--border)',lineHeight:1.75}}>
+              {isSale
+                ?<div style={{fontSize:13,color:'var(--text)'}}><strong>How it works:</strong> No direct contact with the seller. PassItOn moderator collects payment and arranges a safe on-campus handover. A <strong>7% service fee</strong> applies — total will be <strong style={{color:'var(--accent)'}}>RM {total}</strong> via DuitNow or Touch 'n Go.</div>
+                :<div style={{fontSize:13,color:'var(--text)'}}><strong>How it works:</strong> Rental deducts 1 pass from your account. You currently have <strong style={{color:'var(--primary)'}}>{user.passes} passes</strong>. The moderator coordinates a safe handover point.</div>}
+            </div>
+          )}
+          {step===1&&(
+            <div style={{background:'#edfbf5',borderRadius:14,padding:'1.1rem 1.25rem',marginBottom:18,border:'1px solid #b6e8d2'}}>
+              <div style={{fontWeight:600,marginBottom:10,color:'#1a6b52',fontSize:15}}>Confirm your request</div>
+              {isSale&&<>
+                <div style={{display:'flex',justifyContent:'space-between',fontSize:14,marginBottom:6,color:'var(--muted)'}}><span>Item price</span><span style={{color:'var(--text)',fontWeight:500}}>RM {item.price}</span></div>
+                <div style={{display:'flex',justifyContent:'space-between',fontSize:14,marginBottom:10,color:'var(--muted)'}}><span>PassItOn fee (7%)</span><span style={{color:'var(--text)',fontWeight:500}}>RM {(item.price*0.07).toFixed(2)}</span></div>
+                <div style={{height:1,background:'#b6e8d2',marginBottom:10}}/>
+                <div style={{display:'flex',justifyContent:'space-between',fontSize:17,fontWeight:700}}><span>Total due</span><span style={{color:'var(--accent)'}}>RM {total}</span></div>
+              </>}
+              {!isSale&&<>
+                <div style={{display:'flex',justifyContent:'space-between',fontSize:14,marginBottom:6,color:'var(--muted)'}}><span>Rental rate</span><span style={{color:'var(--text)',fontWeight:500}}>RM {item.price} / day</span></div>
+                <div style={{fontSize:13,color:'var(--muted)'}}>1 rental pass will be used · {user.passes} passes remaining</div>
+              </>}
+            </div>
+          )}
+
+          {step===2
+            ?<div style={{textAlign:'center',padding:'0.5rem 0 1rem'}}>
+              <div style={{width:60,height:60,borderRadius:'50%',background:'#d5f5e5',margin:'0 auto 14px',display:'flex',alignItems:'center',justifyContent:'center'}}>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12" stroke="#1a6b52" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </div>
+              <div style={{fontWeight:600,fontSize:18,marginBottom:8}}>Request submitted!</div>
+              <p style={{fontSize:14,color:'var(--muted)',lineHeight:1.7,maxWidth:360,margin:'0 auto'}}>A PassItOn moderator will reach out to arrange payment and coordinate a safe meeting point on campus.</p>
+            </div>
+            :<div style={{display:'flex',gap:10}}>
+              {step===1&&<button onClick={()=>setStep(0)} className="btn-ghost">Back</button>}
+              <button onClick={()=>step===0?setStep(1):setStep(2)} className={isSale?'btn-buy':'btn-rent'}>
+                {step===0?(isSale?'Buy this item →':'Request rental →'):'Confirm & submit →'}
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MarketplacePage({user}){
+  const [tab,setTab]=useState('all');
+  const [cat,setCat]=useState('All');
+  const [cond,setCond]=useState('Any');
+  const [sort,setSort]=useState('recent');
+  const [search,setSearch]=useState('');
+  const [maxPrice,setMaxPrice]=useState(200);
+  const [selected,setSelected]=useState(null);
+
+  let items=ITEMS.filter(i=>{
+    if(tab!=='all'&&i.type!==tab) return false;
+    if(cat!=='All'&&i.cat!==cat) return false;
+    if(cond!=='Any'&&i.cond!==cond) return false;
+    if(i.price>maxPrice) return false;
+    if(search&&!i.title.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+  if(sort==='low') items=[...items].sort((a,b)=>a.price-b.price);
+  if(sort==='high') items=[...items].sort((a,b)=>b.price-a.price);
+  if(sort==='rating') items=[...items].sort((a,b)=>b.rating-a.rating);
+
+  return(
+    <div style={{minHeight:'100vh'}}>
+      {/* Search bar */}
+      <div style={{background:'var(--primary)',padding:'12px 1.5rem'}}>
+        <div style={{maxWidth:1100,margin:'0 auto',display:'flex',gap:10}}>
+          <div style={{flex:1,position:'relative'}}>
+            <span style={{position:'absolute',left:13,top:'50%',transform:'translateY(-50%)',fontSize:16,color:'#aaa',pointerEvents:'none'}}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="2.5" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search — books, electronics, clothing..." style={{paddingLeft:40,height:44,borderRadius:12,border:'none',fontSize:15,background:'#fff'}}/>
+          </div>
+        </div>
+      </div>
+
+      {/* Tab bar */}
+      <div style={{background:'#fff',borderBottom:'1px solid var(--border)'}}>
+        <div style={{maxWidth:1100,margin:'0 auto',padding:'0 1.5rem',display:'flex',gap:4}}>
+          {[['all','All listings'],['sale','Buy & sell'],['rental','Rentals']].map(([v,l])=>(
+            <button key={v} onClick={()=>setTab(v)} style={{padding:'14px 20px',border:'none',borderBottom:`3px solid ${tab===v?'var(--accent)':'transparent'}`,background:'transparent',fontWeight:tab===v?600:400,color:tab===v?'var(--accent)':'var(--muted)',cursor:'pointer',fontFamily:'inherit',fontSize:14,whiteSpace:'nowrap',transition:'all 0.15s'}}>
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{maxWidth:1100,margin:'0 auto',padding:'1.5rem',display:'grid',gridTemplateColumns:'210px 1fr',gap:24,alignItems:'start'}}>
+
+        {/* Sidebar */}
+        <div style={{display:'flex',flexDirection:'column',gap:14}}>
+          <div className="card" style={{padding:'1.1rem'}}>
+            <div style={{fontWeight:600,fontSize:14,marginBottom:12,color:'var(--text)',paddingBottom:8,borderBottom:'1px solid var(--border)'}}>Category</div>
+            {CATS.map(c=>(
+              <div key={c} onClick={()=>setCat(c)} style={{display:'flex',alignItems:'center',gap:9,padding:'7px 0',cursor:'pointer',borderBottom:'1px solid #f0f5f6'}}>
+                <div style={{width:16,height:16,borderRadius:4,border:`2px solid ${cat===c?'var(--primary)':'#cde'}`,background:cat===c?'var(--primary)':'transparent',flexShrink:0,transition:'all 0.15s'}}/>
+                <span style={{fontSize:14,color:cat===c?'var(--primary)':'var(--text)',fontWeight:cat===c?600:400}}>{c}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="card" style={{padding:'1.1rem'}}>
+            <div style={{fontWeight:600,fontSize:14,marginBottom:12,color:'var(--text)',paddingBottom:8,borderBottom:'1px solid var(--border)'}}>Condition</div>
+            {CONDS.map(c=>(
+              <div key={c} onClick={()=>setCond(c)} style={{display:'flex',alignItems:'center',gap:9,padding:'7px 0',cursor:'pointer',borderBottom:'1px solid #f0f5f6'}}>
+                <div style={{width:16,height:16,borderRadius:'50%',border:`2px solid ${cond===c?'var(--primary)':'#cde'}`,background:cond===c?'var(--primary)':'transparent',flexShrink:0,transition:'all 0.15s'}}/>
+                <span style={{fontSize:14,color:cond===c?'var(--primary)':'var(--text)',fontWeight:cond===c?600:400}}>{c}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="card" style={{padding:'1.1rem'}}>
+            <div style={{fontWeight:600,fontSize:14,marginBottom:6,color:'var(--text)'}}>Max price</div>
+            <div style={{fontFamily:'DM Serif Display',fontSize:26,fontWeight:700,color:'var(--accent)',marginBottom:10}}>RM {maxPrice}</div>
+            <input type="range" min="10" max="200" step="5" value={maxPrice} onChange={e=>setMaxPrice(+e.target.value)} style={{width:'100%',padding:0,border:'none',height:'auto',borderRadius:0,background:'transparent',accentColor:'var(--primary)'}}/>
+            <div style={{display:'flex',justifyContent:'space-between',fontSize:11,color:'var(--muted)',marginTop:4}}>
+              <span>RM 10</span><span>RM 200</span>
+            </div>
+          </div>
+
+          <div style={{background:'var(--primary)',borderRadius:16,padding:'1.1rem',textAlign:'center'}}>
+            <div style={{fontSize:12,fontWeight:600,color:'rgba(255,255,255,0.75)',marginBottom:4,textTransform:'uppercase',letterSpacing:1}}>Your passes</div>
+            <div style={{fontFamily:'DM Serif Display',fontSize:38,fontWeight:700,color:'#fff',lineHeight:1}}>{user.passes}</div>
+            <div style={{fontSize:11,color:'rgba(255,255,255,0.6)',marginBottom:14}}>rental passes available</div>
+            <button style={{width:'100%',background:'rgba(255,255,255,0.15)',border:'1.5px solid rgba(255,255,255,0.35)',borderRadius:10,padding:'8px',fontSize:12,color:'#fff',cursor:'pointer',fontFamily:'inherit',fontWeight:500}}>+ Top up passes</button>
+          </div>
+        </div>
+
+        {/* Grid */}
+        <div>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:18}}>
+            <div style={{fontSize:15,color:'var(--muted)'}}><strong style={{color:'var(--text)'}}>{items.length}</strong> results</div>
+            <div style={{display:'flex',alignItems:'center',gap:8}}>
+              <span style={{fontSize:13,color:'var(--muted)'}}>Sort:</span>
+              <select value={sort} onChange={e=>setSort(e.target.value)} style={{width:'auto',padding:'7px 12px',fontSize:13,borderRadius:8}}>
+                <option value="recent">Most recent</option>
+                <option value="low">Price: low → high</option>
+                <option value="high">Price: high → low</option>
+                <option value="rating">Top rated</option>
+              </select>
+            </div>
+          </div>
+
+          {items.length===0
+            ?<div style={{textAlign:'center',padding:'5rem 2rem',color:'var(--muted)',background:'#fff',borderRadius:18,border:'1px solid var(--border)'}}>
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#b8d8dc" strokeWidth="1.5" strokeLinecap="round" style={{marginBottom:16}}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <div style={{fontSize:18,fontWeight:600,marginBottom:6,color:'var(--text)'}}>No listings found</div>
+              <div style={{fontSize:14}}>Try adjusting your filters or search.</div>
+            </div>
+            :<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(190px,1fr))',gap:18}}>
+              {items.map(item=>{
+                const isSale=item.type==='sale';
+                return(
+                  <div key={item.id} className="pcard" onClick={()=>setSelected(item)}>
+                    {/* Image */}
+                    <div style={{position:'relative',paddingTop:'75%',overflow:'hidden',background:'#f0f5f6'}}>
+                      <img src={item.img} alt={item.title}
+                        style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',transition:'transform 0.3s'}}
+                        onMouseOver={e=>e.currentTarget.style.transform='scale(1.07)'}
+                        onMouseOut={e=>e.currentTarget.style.transform='scale(1)'}/>
+                      {/* Type badge */}
+                      <div style={{position:'absolute',top:9,left:9}}>
+                        <span style={{background:isSale?'#fce8ff':'var(--primary)',color:isSale?'#7b2fa8':'#fff',fontSize:10,fontWeight:700,padding:'3px 9px',borderRadius:20,letterSpacing:0.5,textTransform:'uppercase'}}>
+                          {isSale?'Sale':'Rent'}
+                        </span>
+                      </div>
+                      {/* Discount badge */}
+                      {item.orig&&<div style={{position:'absolute',top:9,right:9,background:'var(--accent)',color:'#fff',fontSize:11,fontWeight:700,padding:'3px 8px',borderRadius:8}}>-{Math.round((1-item.price/item.orig)*100)}%</div>}
+                      {/* Condition badge */}
+                      {item.cond==='Like new'&&<div style={{position:'absolute',bottom:9,left:9,background:'rgba(255,255,255,0.93)',color:'#1a6b52',fontSize:9,fontWeight:700,padding:'3px 8px',borderRadius:8,letterSpacing:0.8,textTransform:'uppercase'}}>Like new</div>}
+                    </div>
+
+                    {/* Content */}
+                    <div style={{padding:'13px 13px 14px',flex:1,display:'flex',flexDirection:'column',gap:8}}>
+                      <div style={{fontSize:13,fontWeight:500,lineHeight:1.4,color:'var(--text)',display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>
+                        {item.title}
+                      </div>
+
+                      <div style={{display:'flex',alignItems:'center',gap:5}}>
+                        <Stars r={item.rating}/>
+                        <span style={{fontSize:11,color:'var(--muted)'}}>({item.rev})</span>
+                      </div>
+
+                      <div style={{marginTop:'auto'}}>
+                        {/* Price row */}
+                        <div style={{display:'flex',alignItems:'baseline',gap:5,marginBottom:2}}>
+                          <span style={{fontFamily:'DM Serif Display',fontSize:24,fontWeight:700,color:'var(--accent)',lineHeight:1}}>RM {item.price}</span>
+                          {item.period&&<span style={{fontSize:11,color:'var(--muted)',fontWeight:400}}>{item.period}</span>}
+                        </div>
+                        {item.orig&&(
+                          <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
+                            <span style={{fontSize:12,color:'#bbb',textDecoration:'line-through'}}>RM {item.orig}</span>
+                            <span style={{fontSize:11,color:'#27a060',fontWeight:600}}>Save RM {item.orig-item.price}</span>
+                          </div>
+                        )}
+                        {isSale&&!item.orig&&<div style={{height:20}}/>}
+                        {isSale&&<div style={{fontSize:10,color:'var(--muted)',marginBottom:8}}>+7% fee · DuitNow / TnG</div>}
+                        {!isSale&&<div style={{fontSize:10,color:'var(--muted)',marginBottom:8}}>1 pass per transaction</div>}
+
+                        <button
+                          onClick={e=>{e.stopPropagation();setSelected(item);}}
+                          className={isSale?'btn-buy':'btn-rent'}>
+                          {isSale?'Buy now':'Rent now'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          }
+        </div>
+      </div>
+
+      {selected&&<Modal item={selected} user={user} onClose={()=>setSelected(null)}/>}
+    </div>
+  );
+}
+
+function LoginPage({onLogin,goReg}){
+  return(
+    <div style={{minHeight:'100vh',background:'var(--cream)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem 1rem'}}>
+      <Logo size={70}/>
+      <div style={{marginTop:14,fontFamily:'DM Serif Display',fontSize:36,color:'var(--primary)',letterSpacing:'-0.5px'}}>PassItOn</div>
+      <div style={{fontSize:11,color:'var(--secondary)',letterSpacing:'3px',textTransform:'uppercase',marginBottom:34}}>Circular Campus Economy</div>
+      <div style={{width:'100%',maxWidth:400}}>
+        <div className="card">
+          <h2 style={{fontSize:20,marginBottom:4}}>Welcome back</h2>
+          <p style={{fontSize:13,color:'var(--muted)',marginBottom:22}}>AIU community members only.</p>
+          <div className="field"><label>Full name</label><input placeholder="As per student card"/></div>
+          <div className="field"><label>Organisation email</label><input placeholder="yourname@aiu.edu.my"/></div>
+          <div className="field"><label>Student / Staff ID</label><input placeholder="e.g. STU2024001"/></div>
+          <div className="field" style={{marginBottom:22}}><label>Password</label><input type="password" placeholder="••••••••"/></div>
+          <button className="btn-primary" onClick={()=>onLogin({name:'Ahmad Faiz',role:'student',passes:8})}>Sign in</button>
+          <div style={{textAlign:'center',marginTop:14,fontSize:13,color:'var(--muted)'}}>
+            No account? <span onClick={goReg} style={{color:'var(--primary)',fontWeight:600,cursor:'pointer'}}>Register here</span>
+          </div>
+          <div className="divider"/>
+          <button onClick={()=>onLogin({name:'Admin User',role:'admin',passes:0})} style={{width:'100%',background:'none',border:'1px solid var(--border)',borderRadius:10,padding:'9px',fontSize:13,color:'var(--muted)',cursor:'pointer',fontFamily:'inherit'}}>
+            Demo: sign in as admin / moderator
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RegisterPage({goLogin}){
+  const [gender,setGender]=useState('');
+  const [role,setRole]=useState('student');
+  const [photo,setPhoto]=useState(null);
+  const ref=useRef();
+  return(
+    <div style={{minHeight:'100vh',background:'var(--cream)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'2rem 1rem'}}>
+      <Logo size={48}/>
+      <div style={{marginTop:10,fontFamily:'DM Serif Display',fontSize:28,color:'var(--primary)'}}>Create account</div>
+      <div style={{fontSize:10,color:'var(--secondary)',letterSpacing:'3px',textTransform:'uppercase',marginBottom:28}}>PassItOn · AIU</div>
+      <div style={{width:'100%',maxWidth:440}}>
+        <div className="card">
+          <div style={{textAlign:'center',marginBottom:20}}>
+            <div onClick={()=>ref.current.click()} style={{width:82,height:82,borderRadius:'50%',background:'var(--secondary-light)',border:'2.5px dashed var(--secondary)',margin:'0 auto 8px',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',overflow:'hidden'}}>
+              {photo?<img src={photo} style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<span style={{fontSize:30,color:'var(--secondary)'}}>+</span>}
+            </div>
+            <div style={{fontSize:12,color:'var(--muted)'}}>Upload profile photo</div>
+            <input ref={ref} type="file" accept="image/*" style={{display:'none'}} onChange={e=>{const f=e.target.files[0];if(f){const r2=new FileReader();r2.onload=ev=>setPhoto(ev.target.result);r2.readAsDataURL(f);}}}/>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:16}}>
+            {[['Student','student'],['Staff','staff']].map(([l,v])=>(
+              <button key={v} onClick={()=>setRole(v)} style={{padding:'9px',border:`1.5px solid ${role===v?'var(--primary)':'var(--border)'}`,borderRadius:10,background:role===v?'var(--primary-light)':'transparent',fontWeight:role===v?600:400,color:role===v?'var(--primary)':'var(--muted)',cursor:'pointer',fontFamily:'inherit',fontSize:14}}>
+                {l}
+              </button>
+            ))}
+          </div>
+          <div className="field"><label>Full name</label><input placeholder="As per student card"/></div>
+          <div className="field"><label>Organisation email</label><input placeholder="yourname@aiu.edu.my"/></div>
+          <div className="field"><label>Student / Staff ID</label><input placeholder="STU2024001"/></div>
+          <div className="field"><label>Phone number</label><input placeholder="+60 1X-XXX XXXX"/></div>
+          <div className="field">
+            <label>Gender</label>
+            <div style={{display:'flex',gap:8}}>
+              {['Male','Female','Prefer not to say'].map(g=>(
+                <button key={g} onClick={()=>setGender(g)} style={{flex:1,padding:'8px 4px',border:`1.5px solid ${gender===g?'var(--primary)':'var(--border)'}`,borderRadius:10,background:gender===g?'var(--primary-light)':'transparent',color:gender===g?'var(--primary)':'var(--muted)',fontWeight:gender===g?600:400,cursor:'pointer',fontFamily:'inherit',fontSize:12}}>
+                  {g}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="field" style={{marginBottom:22}}><label>Password</label><input type="password" placeholder="Min 8 characters"/></div>
+          <button className="btn-primary">Create account</button>
+          <div style={{textAlign:'center',marginTop:14,fontSize:13,color:'var(--muted)'}}>
+            Already have an account? <span onClick={goLogin} style={{color:'var(--primary)',fontWeight:600,cursor:'pointer'}}>Sign in</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ListPage(){
+  const [type,setType]=useState('sale');
+  const [done,setDone]=useState(false);
+  if(done) return(
+    <div style={{maxWidth:500,margin:'5rem auto',padding:'0 1rem',textAlign:'center'}}>
+      <div style={{width:68,height:68,borderRadius:'50%',background:'var(--primary-light)',margin:'0 auto 18px',display:'flex',alignItems:'center',justifyContent:'center'}}>
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12" stroke="#2C687B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+      </div>
+      <h2 style={{fontSize:22,marginBottom:10}}>Request submitted!</h2>
+      <p style={{fontSize:14,color:'var(--muted)',lineHeight:1.75,marginBottom:24}}>A PassItOn moderator will contact you to verify the item's condition. Once confirmed, your listing goes live.</p>
+      <button className="btn-ghost" style={{padding:'9px 28px'}} onClick={()=>setDone(false)}>List another item</button>
+    </div>
+  );
+  return(
+    <div style={{maxWidth:530,margin:'1.75rem auto',padding:'0 1rem'}}>
+      <h2 style={{fontSize:23,marginBottom:6}}>Request a listing</h2>
+      <p style={{fontSize:14,color:'var(--muted)',marginBottom:22}}>Every listing is reviewed by a PassItOn moderator before going live.</p>
+      <div className="card">
+        <div style={{display:'flex',gap:8,marginBottom:22}}>
+          {[['sale','Sell an item'],['rental','Lend an item']].map(([v,l])=>(
+            <button key={v} onClick={()=>setType(v)} style={{flex:1,padding:'10px',border:`1.5px solid ${type===v?'var(--primary)':'var(--border)'}`,borderRadius:10,background:type===v?'var(--primary-light)':'transparent',fontWeight:type===v?600:400,color:type===v?'var(--primary)':'var(--muted)',cursor:'pointer',fontFamily:'inherit',fontSize:14}}>
+              {l}
+            </button>
+          ))}
+        </div>
+        <div className="field"><label>Item name</label><input placeholder="e.g. Calculus textbook, Canon camera"/></div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
+          <div className="field"><label>Category</label><select><option>Books</option><option>Electronics</option><option>Clothing</option><option>Accessories</option><option>Other</option></select></div>
+          <div className="field"><label>Condition</label><select><option>Like new</option><option>Good</option><option>Fair</option></select></div>
+        </div>
+        <div className="field"><label>{type==='sale'?'Asking price (RM)':'Rental rate (RM / day)'}</label><input type="number" placeholder="0.00" min="0"/></div>
+        <div className="field"><label>Description</label><textarea placeholder="Describe the item — condition, what's included..." rows={3} style={{resize:'vertical'}}/></div>
+        <div className="field">
+          <label>Photos (up to 3)</label>
+          <div style={{border:'1.5px dashed var(--secondary)',borderRadius:12,padding:'28px',textAlign:'center',color:'var(--secondary)',fontSize:13,cursor:'pointer'}}>Tap to upload photos</div>
+        </div>
+        {type==='sale'&&<div style={{background:'#fff8f0',borderRadius:10,padding:'11px 14px',fontSize:13,color:'#9a5800',marginBottom:16,lineHeight:1.6}}><strong>7% commission</strong> applied on sale price. Collected via DuitNow or Touch 'n Go.</div>}
+        {type==='rental'&&<div style={{background:'var(--primary-light)',borderRadius:10,padding:'11px 14px',fontSize:13,color:'var(--primary)',marginBottom:16,lineHeight:1.6}}><strong>1 rental pass</strong> deducted per approved transaction.</div>}
+        <button className="btn-primary" onClick={()=>setDone(true)}>Submit listing request</button>
+      </div>
+    </div>
+  );
+}
+
+function PassesPage({user}){
+  const [sel,setSel]=useState(null);
+  const [pay,setPay]=useState('duitnow');
+  const [done,setDone]=useState(false);
+  if(done) return(
+    <div style={{maxWidth:500,margin:'5rem auto',padding:'0 1rem',textAlign:'center'}}>
+      <div style={{width:68,height:68,borderRadius:'50%',background:'var(--primary-light)',margin:'0 auto 18px',display:'flex',alignItems:'center',justifyContent:'center'}}>
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12" stroke="#2C687B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+      </div>
+      <h2 style={{fontSize:22,marginBottom:10}}>Passes added!</h2>
+      <p style={{fontSize:14,color:'var(--muted)'}}>{sel?.count} rental passes credited to your account.</p>
+    </div>
+  );
+  return(
+    <div style={{maxWidth:640,margin:'1.75rem auto',padding:'0 1rem'}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}>
+        <h2 style={{fontSize:23}}>Rental passes</h2>
+        <div style={{background:'var(--primary-light)',borderRadius:10,padding:'7px 18px',fontSize:14,color:'var(--primary)',fontWeight:600}}>{user.passes} remaining</div>
+      </div>
+      <p style={{fontSize:14,color:'var(--muted)',marginBottom:26}}>1 pass = 1 authorised rental transaction.</p>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:14,marginBottom:26}}>
+        {PKGS.map(p=>(
+          <div key={p.id} onClick={()=>setSel(p)} style={{background:'#fff',border:`${sel?.id===p.id?'2.5px solid var(--primary)':'1px solid var(--border)'}`,borderRadius:18,padding:'1.4rem 1rem',cursor:'pointer',textAlign:'center',position:'relative',transition:'border 0.15s'}}>
+            {p.popular&&<div style={{position:'absolute',top:-12,left:'50%',transform:'translateX(-50%)',background:'var(--accent)',color:'#fff',fontSize:10,fontWeight:700,padding:'3px 12px',borderRadius:20,whiteSpace:'nowrap'}}>Most popular</div>}
+            <div style={{fontSize:11,fontWeight:700,color:'var(--secondary)',letterSpacing:2,textTransform:'uppercase',marginBottom:12}}>{p.name}</div>
+            <div style={{fontFamily:'DM Serif Display',fontSize:44,fontWeight:700,lineHeight:1,color:'var(--primary)',marginBottom:2}}>{p.count}</div>
+            <div style={{fontSize:13,color:'var(--muted)',marginBottom:14}}>passes</div>
+            <div style={{fontWeight:700,fontSize:20,color:'var(--text)',marginBottom:2}}>RM {p.price}</div>
+            <div style={{fontSize:12,color:'var(--secondary)'}}>RM {(p.price/p.count).toFixed(2)} / pass</div>
+          </div>
+        ))}
+      </div>
+      {sel&&(
+        <div className="card">
+          <h3 style={{fontSize:16,marginBottom:16}}>Payment method</h3>
+          <div style={{display:'flex',gap:10,marginBottom:20}}>
+            {[['duitnow','DuitNow'],['tng',"Touch 'n Go"]].map(([v,l])=>(
+              <button key={v} onClick={()=>setPay(v)} style={{flex:1,padding:'12px',border:`1.5px solid ${pay===v?'var(--primary)':'var(--border)'}`,borderRadius:10,background:pay===v?'var(--primary-light)':'#fff',color:pay===v?'var(--primary)':'var(--muted)',fontWeight:pay===v?600:400,cursor:'pointer',fontFamily:'inherit',fontSize:14}}>
+                {l}
+              </button>
+            ))}
+          </div>
+          <div style={{display:'flex',justifyContent:'space-between',fontSize:14,marginBottom:8,color:'var(--muted)'}}><span>{sel.name} — {sel.count} passes</span><span>RM {sel.price}</span></div>
+          <div className="divider"/>
+          <div style={{display:'flex',justifyContent:'space-between',fontWeight:700,fontSize:17,marginBottom:20}}><span>Total</span><span style={{color:'var(--primary)'}}>RM {sel.price}</span></div>
+          <button className="btn-primary" onClick={()=>setDone(true)}>Pay RM {sel.price} via {pay==='duitnow'?'DuitNow':"Touch 'n Go"}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AdminPanel(){
+  const [tab,setTab]=useState('sales');
+  const [active,setActive]=useState(null);
+  const [person,setPerson]=useState(null);
+  const [msg,setMsg]=useState('');
+  const [chats,setChats]=useState({});
+  const SALES_I=ITEMS.filter(i=>i.type==='sale');
+  const RENT_I=ITEMS.filter(i=>i.type==='rental');
+  const items=tab==='sales'?SALES_I:RENT_I;
+  const chatKey=active&&person?`${active.id}-${person.sid}`:null;
+  const getChat=(key,p,item)=>chats[key]||[{from:'admin',text:`Hi ${p.name.split(' ')[0]}! A PassItOn moderator here. We're reaching out about your interest in "${item.title}". We'll coordinate the handover shortly.`}];
+  const send=()=>{
+    if(!msg.trim()||!chatKey) return;
+    const ex=getChat(chatKey,person,active);
+    setChats(prev=>({...prev,[chatKey]:[...ex,{from:'admin',text:msg}]}));
+    setMsg('');
+  };
+  return(
+    <div style={{maxWidth:960,margin:'1.75rem auto',padding:'0 1rem'}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:22}}>
+        <div><h2 style={{fontSize:23,marginBottom:4}}>Admin panel</h2><p style={{fontSize:13,color:'var(--muted)'}}>Manage listings, review interest, coordinate exchanges.</p></div>
+        <span style={{background:'var(--primary-light)',color:'var(--primary)',fontSize:12,fontWeight:600,padding:'5px 14px',borderRadius:20}}>Moderator</span>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12,marginBottom:26}}>
+        {[['Total listings','10'],['Pending review','2'],['Transactions today','3'],['Passes sold','58']].map(([l,v])=>(
+          <div key={l} style={{background:'#fff',border:'1px solid var(--border)',borderRadius:14,padding:'1rem',textAlign:'center'}}>
+            <div style={{fontSize:12,color:'var(--muted)',marginBottom:6}}>{l}</div>
+            <div style={{fontSize:28,fontWeight:700,color:'var(--primary)'}}>{v}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{display:'flex',gap:8,marginBottom:18}}>
+        {[['sales','Sale listings'],['rentals','Rental listings']].map(([v,l])=>(
+          <button key={v} onClick={()=>{setTab(v);setActive(null);setPerson(null);}} style={{padding:'8px 20px',border:`1.5px solid ${tab===v?'var(--primary)':'var(--border)'}`,borderRadius:10,background:tab===v?'var(--primary)':'transparent',color:tab===v?'#fff':'var(--muted)',fontWeight:tab===v?600:400,cursor:'pointer',fontFamily:'inherit',fontSize:14}}>
+            {l}
+          </button>
+        ))}
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:active?'1fr 1.1fr':'1fr',gap:16,alignItems:'start'}}>
+        <div style={{display:'flex',flexDirection:'column',gap:10}}>
+          {items.map(item=>(
+            <div key={item.id} onClick={()=>{setActive(item);setPerson(null);}} style={{background:'#fff',border:`${active?.id===item.id?'2px solid var(--primary)':'1px solid var(--border)'}`,borderRadius:14,padding:'1rem',cursor:'pointer',display:'flex',gap:14,alignItems:'center',transition:'border 0.15s'}}>
+              <img src={item.img} style={{width:64,height:64,borderRadius:12,objectFit:'cover',flexShrink:0}} alt=""/>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontWeight:500,fontSize:14,marginBottom:4,lineHeight:1.3,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{item.title}</div>
+                <div style={{fontSize:12,color:'var(--muted)'}}>{item.cat} · {item.cond} · {item.age}</div>
+              </div>
+              <div style={{textAlign:'right',flexShrink:0}}>
+                <div style={{fontWeight:700,color:'var(--accent)',fontSize:17}}>RM {item.price}{item.period&&<span style={{fontWeight:400,fontSize:11,color:'var(--muted)'}}>/d</span>}</div>
+                <div style={{display:'flex',gap:4,marginTop:4,justifyContent:'flex-end',flexWrap:'wrap'}}>
+                  <span style={{background:'#d9f0ed',color:'#1d6b62',fontSize:10,fontWeight:700,padding:'3px 8px',borderRadius:20,letterSpacing:0.5,textTransform:'uppercase'}}>{item.status}</span>
+                  {item.interested.length>0&&<span style={{background:'var(--accent-light)',color:'var(--accent)',fontSize:10,fontWeight:700,padding:'3px 8px',borderRadius:20,letterSpacing:0.5}}>{item.interested.length} interested</span>}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {active&&(
+          <div style={{display:'flex',flexDirection:'column',gap:12}}>
+            <div className="card">
+              <div style={{fontWeight:600,marginBottom:4,fontSize:15}}>Interested {tab==='sales'?'buyers':'renters'}</div>
+              <div style={{fontSize:12,color:'var(--muted)',marginBottom:14}}>Click "Message" to open a moderated chat.</div>
+              {active.interested.length===0
+                ?<div style={{fontSize:13,color:'var(--muted)',padding:'12px 0'}}>No interest yet.</div>
+                :active.interested.map((p,i)=>(
+                  <div key={i} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 0',borderBottom:i<active.interested.length-1?'1px solid var(--border)':'none'}}>
+                    <div><div style={{fontWeight:500,fontSize:14}}>{p.name}</div><div style={{fontSize:11,color:'var(--muted)'}}>{p.sid} · {p.time}</div></div>
+                    <button onClick={()=>setPerson(p)} style={{fontSize:12,padding:'5px 14px',border:'1.5px solid var(--border-mid)',borderRadius:8,background:person?.sid===p.sid?'var(--primary-light)':'transparent',color:'var(--primary)',cursor:'pointer',fontFamily:'inherit',fontWeight:person?.sid===p.sid?600:400}}>Message</button>
+                  </div>
+                ))
+              }
+            </div>
+            {person&&(
+              <div className="card">
+                <div style={{fontSize:13,fontWeight:600,color:'var(--primary)',marginBottom:14}}>Chat with {person.name} <span style={{fontWeight:400,color:'var(--muted)'}}>· {active.title.slice(0,28)}…</span></div>
+                <div style={{background:'#f5fbfb',borderRadius:10,padding:'12px',minHeight:130,maxHeight:200,overflowY:'auto',display:'flex',flexDirection:'column',gap:8,marginBottom:12}}>
+                  {getChat(chatKey,person,active).map((m,i)=>(
+                    <div key={i} style={{textAlign:'right'}}>
+                      <div style={{display:'inline-block',background:'var(--primary-light)',color:'var(--primary)',borderRadius:'12px 12px 2px 12px',padding:'7px 13px',fontSize:13,maxWidth:'90%',textAlign:'left',lineHeight:1.5}}>{m.text}</div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{display:'flex',gap:8}}>
+                  <input value={msg} onChange={e=>setMsg(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()} placeholder="Message to buyer/renter…" style={{flex:1}}/>
+                  <button onClick={send} style={{background:'var(--primary)',color:'#fff',border:'none',borderRadius:10,padding:'8px 18px',fontSize:13,cursor:'pointer',fontFamily:'inherit',fontWeight:600}}>Send</button>
+                </div>
+              </div>
+            )}
+            <div className="card" style={{background:'var(--primary)',border:'none'}}>
+              <div style={{fontSize:13,fontWeight:600,color:'#fff',marginBottom:10}}>Moderator checklist</div>
+              {['Verify item condition with seller','Confirm availability & photos','Collect payment (DuitNow / TnG)','Coordinate safe meeting point','Confirm exchange complete'].map((s,i)=>(
+                <div key={i} style={{display:'flex',alignItems:'center',gap:10,padding:'7px 0',borderBottom:i<4?'1px solid rgba(255,255,255,0.15)':'none'}}>
+                  <div style={{width:20,height:20,borderRadius:'50%',border:'1.5px solid rgba(255,255,255,0.5)',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center'}}>
+                    <span style={{fontSize:11,color:'rgba(255,255,255,0.6)'}}>{i+1}</span>
+                  </div>
+                  <span style={{fontSize:13,color:'rgba(255,255,255,0.85)'}}>{s}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function App(){
+  const [page,setPage]=useState('login');
+  const [user,setUser]=useState(null);
+  const login=(u)=>{setUser(u);setPage(u.role==='admin'?'admin':'marketplace');};
+  const logout=()=>{setUser(null);setPage('login');};
+  if(page==='login') return <LoginPage onLogin={login} goReg={()=>setPage('register')}/>;
+  if(page==='register') return <RegisterPage goLogin={()=>setPage('login')}/>;
+  return(
+    <div style={{minHeight:'100vh',background:'var(--bg)'}}>
+      <Topbar user={user} page={page} setPage={setPage} onLogout={logout}/>
+      {page==='marketplace'&&<MarketplacePage user={user}/>}
+      {page==='list'&&<ListPage/>}
+      {page==='passes'&&<PassesPage user={user}/>}
+      {page==='admin'&&<AdminPanel/>}
+    </div>
+  );
+}
+ReactDOM.render(<App/>,document.getElementById('root'));
+</script>
+</body>
+</html>
